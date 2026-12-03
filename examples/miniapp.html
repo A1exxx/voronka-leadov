@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Воронка в Telegram</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>html,body{height:100%;margin:0;overflow:hidden}#slot{height:100dvh}</style></head><body>
+<div id="slot"></div>
+<script src="../dist/funnel.js"></script>
+<script type="module">
+// initData проверяет сервер. Без проверки данные лидов не отдавать.
+const auth = { Authorization: 'tma ' + Telegram.WebApp.initData };
+const data = await (await fetch('/api/funnel', { headers: auth })).json();
+const post = (path, body) => fetch(path, { method: 'POST', headers: auth, body });
+const funnel = SalesFunnel.mount('#slot', { data, sections: data.role === 'head' ? ['leads', 'stats', 'set'] : ['leads'],
+  onEvent: ev => {
+    if (ev.file) { const f = new FormData(); f.append('file', ev.file); f.append('event', JSON.stringify({ ...ev, file: null })); return post('/api/funnel/file', f); }
+    post('/api/funnel/events', JSON.stringify(ev));
+  } });
+</script></body></html>

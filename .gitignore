@@ -1,0 +1,4 @@
+.archive/
+shots/
+*.zip
+build/__pycache__/

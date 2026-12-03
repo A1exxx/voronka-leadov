@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Пример: воронка внутри другой программы</title>
+<style>
+/* Стили чужой программы. Нарочно грубые: воронка не должна от них измениться, а они от неё. */
+*{box-sizing:border-box}
+body{margin:0;font:18px Georgia,serif;color:#402;background:#eef;text-transform:none;letter-spacing:1px}
+button{background:crimson!important;color:#fff!important;font-size:22px!important;padding:14px!important;border-radius:0!important}
+input,select{border:4px solid orange!important}h2{color:magenta!important;font-size:40px!important}.row{display:block!important}.card{display:none!important}
+.shell{display:grid;grid-template-columns:200px 1fr;height:100vh;height:100dvh}
+.menu{padding:16px;background:#dde}.menu button{display:block;width:100%;margin-bottom:8px}
+.work{display:grid;grid-template-rows:1fr 130px;min-height:0;min-width:0}.slot{min-height:0}
+#log{margin:0;overflow:auto;padding:8px;background:#222;color:#9f9;font:12px monospace;letter-spacing:0}
+/* Цвета воронки под программу */
+sales-funnel{--sf-accent:#1f4f8f;--sf-accent-soft:#dfe9f6;--sf-accent-text:#173d70}
+@media(max-width:700px){.shell{grid-template-columns:1fr;grid-template-rows:auto 1fr}.menu{display:flex;gap:6px;padding:6px}.menu button{font-size:13px!important;padding:8px!important;margin:0}.menu b{display:none}.work{grid-template-rows:1fr 60px}}
+</style></head><body>
+<div class="shell"><div class="menu"><b>Моя программа</b><button id="b1">Новый лид</button><button id="b2">Ответ клиента</button></div>
+<div class="work"><div class="slot" id="slot"></div><pre id="log"></pre></div></div>
+<script src="../dist/funnel.js"></script>
+<script>
+// Данные берутся с вашего сервера. Здесь для примера лежат прямо в коде.
+var data={config:{currency:'฿',
+ funnels:[{id:'sales',name:'Продажи',stages:[
+  {id:'new',name:'Новый',type:'work',color:'#3f7fb5',limitHours:1,rules:[{when:'enter',action:'msg',value:'hello'}]},
+  {id:'talk',name:'Разговор',type:'work',color:'#2f8f9d',limitHours:24,rules:[{when:'reply',action:'task',value:'Ответить клиенту'}]},
+  {id:'deal',name:'Договор',type:'work',color:'#c9652f',limitHours:72,required:['sum']},
+  {id:'won',name:'Оплачено',type:'won',color:'#2f9270'},{id:'lost',name:'Отказ',type:'lost',color:'#7a6a9c'}]}],
+ bot:'ваш_бот',sources:[{id:'bot',name:'Бот',type:'bot',start:'',on:true,funnel:'sales',who:'turn',first:'man'}],
+ team:[{id:'u1',name:'Ирина Савчук',on:true,role:'Менеджер'}],
+ templates:[{id:'hello',name:'Приветствие',text:'Здравствуйте! Чем помочь?'}]},
+ leads:[{id:'77',name:'Марина Ковтун',telegram:{id:700100200,username:'marina_demo'},funnel:'sales',stage:'talk',source:'bot',assignee:'u1',values:{sum:42000,need:'Кухня'},createdAt:'2026-11-30T09:00:00Z',
+  messages:[{from:'client',text:'Сколько стоит кухня?',at:'2026-11-30T09:00:00Z'},{from:'manager',text:'Пришлю расчёт',at:'2026-11-30T09:07:00Z'}]}]};
+var funnel=SalesFunnel.mount('#slot',{data:data,'undo-ms':1500,onEvent:function(ev){
+  // Здесь программа сохраняет изменение у себя: fetch('/api/funnel', {method:'POST', body: JSON.stringify(ev)})
+  var l=document.getElementById('log');l.textContent=JSON.stringify(ev).slice(0,400)+'\n'+l.textContent;(window.events=window.events||[]).push(ev)}});
+var n=100;
+b1.onclick=function(){funnel.addLead({id:String(++n),name:'Вера Лосева',telegram:{id:700200000+n,username:'vera_demo'},source:'bot',messages:[{from:'client',text:'Нужен ремонт студии'}]})};
+b2.onclick=function(){funnel.receiveMessage('77','Когда пришлёте?')};
+</script></body></html>
