@@ -6,14 +6,14 @@ function pl(n,a,b,c){var d=n%10,h=n%100;return d==1&&h!=11?a:d>1&&d<5&&(h<12||h>
 function lead(d,id){return d.leads.find(function(l){return l.id==id})}
 function stages(d,l){return d.config.funnels.find(function(f){return f.id==l.funnel}).stages}
 function nm(a,id){return (a.find(function(x){return x.id==id})||{name:'никто'}).name}
-var CH=[{k:'day'},{k:'task',id:'l5'},{k:'win',id:'l2'},{k:'lead',id:'l1'},{k:'lead',id:'l0'}];
+var CH=[{k:'day'}];
 function lastC(l){return l.messages.filter(function(m){return m.from=='client'}).pop()}
 function lastM(l){return l.messages.filter(function(x){return x.from=='client'||x.from=='manager'}).pop()}
 function head(d,l){return '<b>'+e(l.name)+'</b>'+(l.telegram.username?' @'+e(l.telegram.username):'')+'\n'+e(nm(d.config.sources,l.source))}
 function btn(t,a,id,v,w){return '<button data-a="'+a+'" data-id="'+e(id)+'"'+(v!=null?' data-v="'+e(v)+'"':'')+(w?' class="w"':'')+'>'+e(t)+'</button>'}
 function card(c,i,d){
  if(c.k=='day'){var ws=d.leads.filter(function(l){return stages(d,l).find(function(x){return x.id==l.stage}).type=='work'}),wt=ws.filter(function(l){var m=lastM(l);return m&&m.from=='client'&&!l.bot}).length,tk=ws.filter(function(l){return l.tasks.some(function(t){return !t.done&&new Date(t.due)<new Date().setHours(23,59,59)})}).length;
-  return '<div class="m"><p><b>Доброе утро, Ирина</b>\nВ работе '+ws.length+' '+pl(ws.length,'лид','лида','лидов')+'\nЖдут ответа: '+wt+'\nЗадачи на сегодня: '+tk+'</p><div class="k">'+btn('Открыть воронку','open','',null,1)+'</div></div>'}
+  return '<div class="m"><p><b>Доброе утро</b>\nВ работе '+ws.length+' '+pl(ws.length,'лид','лида','лидов')+'\nЖдут ответа: '+wt+'\nЗадачи на сегодня: '+tk+'</p><div class="k">'+btn('Открыть воронку','open','',null,1)+'</div></div>'}
  if(c.k=='me')return '<div class="m o"><p>'+e(c.t)+'<small>Ответ клиенту: '+e(c.n)+'</small></p></div>';
  if(c.k=='txt')return '<div class="m"><p>'+e(c.t)+'</p></div>';
  var l=lead(d,c.id);if(!l)return '';var ss=stages(d,l),s=ss.find(function(x){return x.id==l.stage}),m=lastC(l),t='',k='';
@@ -43,7 +43,7 @@ ch.addEventListener('click',function(ev){var b=ev.target.closest('[data-a]');if(
  draw(end)});
 rp.lastChild.onclick=function(){reply=null;draw()};
 document.getElementById('cf').onsubmit=function(ev){ev.preventDefault();var t=ci.value.trim();if(!t)return;ci.value='';
- if(reply){var l=lead(el.data,reply);if(l.bot)el.updateLead(reply,{bot:false});el.receiveMessage(reply,{from:'manager',text:t,author:'Ирина'});CH.push({k:'me',t:t,n:l.name});reply=null}
+ if(reply){var l=lead(el.data,reply);if(l.bot)el.updateLead(reply,{bot:false});el.receiveMessage(reply,{from:'manager',text:t,author:'Менеджер'});CH.push({k:'me',t:t,n:l.name});reply=null}
  else CH.push({k:'txt',t:'Нажми «Ответить» под карточкой клиента, и сообщение уйдёт ему'});draw(1)};
 document.getElementById('opn').onclick=function(){scr('app')};
 document.getElementById('bk').onclick=function(){if(!window.__back())scr('chat')};

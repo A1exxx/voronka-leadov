@@ -21,66 +21,21 @@ function user(u){return String(u||'').trim().replace(/^(https?:\/\/)?(t\.me\/|te
 /* ---------- данные примера ---------- */
 function rule(w,a,arg,h,on){return {id:uid('r'),on:on!==false,when:w,hours:h||0,act:a,arg:arg}}
 function seed(){
- var N=now();
- var T=[{id:'t1',name:'Приветствие',text:'Здравствуйте! Получили вашу заявку. Подскажите, что нужно сделать и в какие сроки?'},{id:'t2',name:'Запись на осмотр',text:'Можем подъехать на осмотр завтра. Удобно утром или после обеда?'},{id:'t3',name:'Смета готова',text:'Отправляю смету. Посмотрите, пожалуйста, отвечу на любые вопросы.'},{id:'t4',name:'Напоминание',text:'Добрый день! Удалось посмотреть смету?'}];
+ var T=[{id:'t1',name:'Приветствие',text:'Здравствуйте! Спасибо, что написали. Подскажите, что вас интересует?'}];
  var st=function(id,n,c,k,l,req,rules){return {id:id,name:n,color:COL[c],kind:k,limit:l,req:req||[],rules:rules||[]}};
- var f1={id:'f1',name:'Ремонт квартир',stages:[
-  st('a1','Новый',0,'work',1,[],[rule('enter','msg','t1'),rule('idle','notify','Ирина',1)]),
-  st('a2','На связи',1,'work',24,['need'],[rule('idle','task','Написать клиенту',24)]),
-  st('a3','Осмотр',2,'work',72,['addr'],[rule('enter','task','Подтвердить время осмотра')]),
-  st('a4','Смета отправлена',4,'work',72,['sum'],[rule('enter','msg','t3'),rule('idle','msg','t4',48)]),
-  st('a5','Договор',5,'work',120,['sum','addr']),
-  st('a6','Оплачено',2,'won',0,['sum'],[rule('enter','notify','Ирина')]),
-  st('a7','Отказ',7,'lost',0)]};
- var f2={id:'f2',name:'Уборка',stages:[st('b1','Заявка',0,'work',1,[],[rule('enter','msg','t1')]),st('b2','Расчёт цены',3,'work',12,['need']),st('b3','Назначена дата',4,'work',96,['addr']),st('b4','Выполнено',2,'won',0),st('b5','Отказ',7,'lost',0)]};
- var D={currency:'$',currentFunnel:'f1',funnels:[f1,f2],templates:T,reasons:['Дорого','Выбрали других','Не отвечает','Передумали','Не наш район'],
-  team:[{id:'m1',name:'Ирина Савчук',on:true,role:'Руководитель',tg:'irina_demo',ok:true},{id:'m2',name:'Павел Дорош',on:true,role:'Менеджер',tg:'pavel_demo',ok:true},{id:'m3',name:'Лейла Амирова',on:true,role:'Менеджер',tg:'leila_demo',ok:false}],
-  fields:[{id:'need',name:'Что нужно',type:'text'},{id:'addr',name:'Адрес',type:'text'},{id:'sum',name:'Сумма',type:'number'},{id:'area',name:'Площадь, м²',type:'number'},{id:'start',name:'Когда начать',type:'date'},{id:'object',name:'Объект',type:'select',opts:'Квартира, Вилла, Офис, Кафе'}],
+ var f1={id:'f1',name:'Продажи',stages:[
+  st('a1','Начат диалог',0,'work',24),
+  st('a2','Квалифицирован',1,'work',48),
+  st('a3','Идёт диалог',4,'work',72),
+  st('a4','Передали в отдел продаж',2,'won',0),
+  st('a5','Архив',7,'lost',0)]};
+ return {currency:'$',currentFunnel:'f1',funnels:[f1],templates:T,reasons:['Не отвечает','Не наш клиент','Передумал'],
+  team:[{id:'m1',name:'Менеджер',on:true,role:'Руководитель',tg:'',ok:false}],
+  fields:[{id:'need',name:'Что нужно',type:'text'},{id:'sum',name:'Сумма',type:'number'}],
   bot:'ваш_бот',
-  sources:[{id:'s1',name:'Бот: пост в канале',type:'bot',start:'post',on:true,funnel:'f1',who:'turn',first:'bot'},{id:'s2',name:'Бот: Telegram Ads',type:'bot',start:'ads',on:true,funnel:'f1',who:'turn',first:'bot'},{id:'s3',name:'Личный аккаунт',type:'business',on:true,funnel:'f1',who:'m3',first:'man'},{id:'s4',name:'Сообщения каналу',type:'channel',on:true,funnel:'f1',who:'turn',first:'man'},{id:'s5',name:'Группа соседей',type:'group',on:true,funnel:'f1',who:'m2',first:'man'},{id:'s6',name:'Бот: уборка',type:'bot',start:'clean',on:true,funnel:'f2',who:'turn',first:'bot'},{id:'s7',name:'Бот: QR на визитке',type:'bot',start:'qr',on:false,funnel:'f1',who:'turn',first:'man'}],
-  notify:defNotify(),teamChat:'Отдел продаж',quiet:{on:true,from:'22:00',to:'08:00'},
-  leads:[],fn:{},fnNote:''};
- /* имя, воронка, этап, источник, кто, сумма, что нужно, создан(дн), в этапе(ч), последнее от клиента, минут назад, задача, часов до, бот, адрес, дальний этап, причина */
- var R=[
- ['Марина Ковтун','f1','a1','s1','m2',0,'',.01,.2,'Здравствуйте, сколько стоит ремонт ванной?',9,'',0,1],
- ['Олег Журба','f1','a1','s4','m3',0,'Кухня 14 м²',.03,.7,'Кухня 14 м², нужен расчёт',41,'Прислать расчёт',-.2],
- ['Daniel Fischer','f1','a1','s3','m3',0,'',.95,22,'Hi, do you work in Rawai?',1270,'',0],
- ['Светлана Рудь','f1','a1','s2','m2',0,'',.1,2.6,'Можно фото работ?',150,'',0,1],
- ['Тимур Галеев','f1','a2','s1','m2',2400,'Ванная под ключ',1.2,18,'Да, плитку уже купили',52,'Отправить варианты сантехники',3],
- ['Анна Вельт','f1','a2','s5','m2',0,'Перекраска виллы',2.1,40,'',0,'Написать ещё раз',-5],
- ['Hugo Marchand','f1','a2','s3','m3',1800,'Терраса и перила',.8,9,'Thanks, will check tomorrow',540,'Уточнить размеры',20],
- ['Кирилл Осипов','f1','a2','s2','m3',950,'Замена дверей',1.5,20,'',0,'Прислать каталог',6,1],
- ['Евгения Лапина','f1','a3','s4','m2',6200,'Квартира 48 м²',4,26,'Ждём вас в среду',300,'Осмотр, взять лазер',18,0,'Раваи, дом 12, кв. 4'],
- ['Максим Треус','f1','a3','s1','m3',3100,'Кафе, зал и бар',5,80,'',0,'Подтвердить осмотр',-22,0,'Чалонг, ул. 8'],
- ['Нина Орлик','f1','a3','s5','m2',1450,'Балкон и окна',3,30,'Буду дома после 15',95,'',0,0,'Ката, Sea View 3'],
- ['Роман Шах','f1','a4','s1','m2',8700,'Вилла, 2 санузла',9,50,'Смотрим с женой',1500,'Спросить про смету',5,0,'Найхарн, вилла 21'],
- ['Laura Bianchi','f1','a4','s2','m3',4300,'Студия под аренду',11,96,'',0,'Напомнить про смету',-30,0,'Камала, B-204'],
- ['Игорь Панин','f1','a4','s4','m3',2750,'Офис 30 м²',6,20,'А можно без демонтажа?',35,'Пересчитать без демонтажа',2,0,'Пхукет-таун, этаж 2'],
- ['Дарья Сомова','f1','a5','s2','m2',11400,'Квартира 72 м²',15,44,'Подпишем в пятницу',700,'Встреча, договор и предоплата',46,0,'Банг Тао, корп. C'],
- ['Виктор Хмель','f1','a6','s1','m2',5200,'Ванная и кухня',24,120,'Всё отлично, спасибо',6000,'',0,0,'Раваи, 5/2'],
- ['Сона Мирзоян','f1','a6','s4','m3',3600,'Кровля террасы',21,200,'',0,'',0,0,'Чалонг, 17'],
- ['Пётр Калина','f1','a6','s5','m2',7900,'Вилла, фасад',38,700,'',0,'',0,0,'Камала, 3'],
- ['Алёна Штерн','f1','a7','s3','m3',2100,'Ванная',16,150,'Нашли дешевле',9000,'',0,0,'','a4','Дорого'],
- ['James Whitlock','f1','a7','s1','m2',900,'Перегородка',12,220,'',0,'',0,0,'','a2','Не отвечает'],
- ['Руслан Бек','f1','a7','s4','m3',0,'Бассейн',8,170,'',0,'',0,0,'','a1','Не наш район'],
- ['Ольга Финк','f1','a7','s2','m2',4800,'Студия',27,500,'',0,'',0,0,'','a4','Выбрали других'],
- ['Григорий Лях','f1','a7','s1','m3',1700,'Окна',19,380,'',0,'',0,0,'','a3','Дорого'],
- ['Полина Рыжова','f2','b1','s6','m3',0,'',.02,.4,'Нужна уборка после ремонта',22,'',0,1],
- ['Том Беккер','f2','b1','s1','m2',0,'',.2,4,'How much for 2 bedrooms?',240,'',0],
- ['Зоя Мартын','f2','b2','s6','m3',120,'Генеральная, 60 м²',1,10,'',0,'Отправить цену',1],
- ['Юлия Нагорная','f2','b3','s1','m2',95,'Вилла, 3 спальни',3,30,'Ждём в субботу',500,'Выезд бригады',28,0,'Раваи, 40'],
- ['Артём Гусь','f2','b4','s6','m3',80,'Студия',7,60,'',0,'',0,0,'Ката, 9'],
- ['Мила Штоль','f2','b5','s6','m2',0,'Химчистка',6,80,'',0,'',0,0,'','b2','Дорого']];
- R.forEach(function(r,i){
-  var f=r[1]=='f1'?f1:f2,s=r[2],kind=f.stages.find(function(x){return x.id==s}).kind,cr=N-r[7]*DAY,ms=[];
-  ms.push({f:'s',t:'Пришёл лид: '+D.sources.find(function(x){return x.id==r[3]}).name,at:cr});
-  if(r[2]!=f.stages[0].id||r[13]){ms.push({f:'c',t:r[6]?r[6]+', нужен расчёт':(r[9]||'Здравствуйте'),at:cr+MIN});ms.push({f:'m',t:T[0].text,at:cr+4*MIN,by:r[13]?'Бот':null})}
-  if(r[9]&&!(r[13]&&r[2]==f.stages[0].id))ms.push({f:'c',t:r[9],at:Math.max(N-r[10]*MIN,cr+6*MIN)});
-  if(i!=2&&(r[10]>=300||r[13]&&r[10])&&ms[ms.length-1].f=='c')ms.push({f:'m',t:['Хорошо, на связи.','Отлично, записал вас.','Понял, проверю и отвечу сегодня.','Да, всё верно.','Договорились!'][i%5],at:ms[ms.length-1].at+6*MIN});
-  if(i==0)ms.push({f:'c',k:'voice',d:14,t:'Здравствуйте, ванная примерно пять метров, плитку уже купили, когда сможете посмотреть?',at:N-8*MIN});if(i==8)ms.push({f:'c',k:'photo',t:'План квартиры',at:N-290*MIN});if(i==11)ms.push({f:'m',k:'file',t:'Смета, вилла 21.pdf',at:N-1490*MIN});
-  D.leads.push({id:'l'+i,name:r[0],phone:i%3==0?'+66 8'+(1+i%8)+' '+(214+i*23)+' '+(1307+i*291):'',tg:{id:String(700100200+i*7919),user:i%6==4?'':translit(r[0]),blocked:i==12||i==19,started:true},funnel:r[1],stage:s,max:kind=='lost'?r[15]:s,src:r[3],who:r[4],bot:!!r[13],vals:{sum:r[5]||'',need:r[6],addr:r[14]||''},created:cr,since:N-Math.min(r[8]*H,r[7]*DAY),reason:r[16]||'',resp:3+i*7%23,msgs:ms,tasks:r[11]?[{id:uid('k'),t:r[11],at:N+r[12]*H,done:false}]:[]});
- });
- return D}
+  sources:[{id:'s1',name:'Бот',type:'bot',start:'',on:true,funnel:'f1',who:'turn',first:'man'}],
+  notify:defNotify(),teamChat:'',quiet:{on:false,from:'22:00',to:'08:00'},
+  leads:[],fn:{},fnNote:''}}
 
 /* ---------- обмен данными с программой-хозяином ---------- */
 function clone(x){return JSON.parse(JSON.stringify(x))}
@@ -135,7 +90,7 @@ function save(){
   if(JSON.stringify(o.tg)!=JSON.stringify(l.tg)){ch.telegram=pubTg(l.tg);any=true}if(any)emit('lead.updated',{leadId:l.id,changes:JSON.parse(JSON.stringify(ch))})});
  Object.keys(old.leads).forEach(function(id){if(!base.leads[id])emit('lead.deleted',{leadId:id})});
  if(old.cfg!=base.cfg)emit('config.changed',{config:pubConfig(D)})}
-var S={view:'leads',stage:'all',lead:null,tab:'chat',mode:'list',q:'',src:'',who:'',sort:'fresh',sel:{},gate:null,setTab:'stages',setStage:'a4',setOpen:false,del:null,period:90,add:false,draft:{},note:false,newId:null,newFunnel:false,sheet:null,find:false,srcOpen:null,narrow:false};
+var S={view:'leads',stage:'all',lead:null,tab:'chat',mode:'list',q:'',src:'',who:'',sort:'fresh',sel:{},gate:null,setTab:'stages',setStage:'a1',setOpen:false,del:null,period:90,add:false,draft:{},note:false,newId:null,newFunnel:false,sheet:null,find:false,srcOpen:null,narrow:false};
 
 /* ---------- можно ли писать клиенту ---------- */
 function chan(l){return by(D.sources,l.src).type||'bot'}
@@ -249,7 +204,7 @@ function sheet(){var x=S.sheet;if(!x)return '';var l=x.lead?L(x.lead):null,t='',
  if(x.k=='more'){var lost=fOf(l).stages.find(function(q){return q.kind=='lost'});t=handle(l);b=(l.tg.user?'<button class="opt" data-act="openTg" data-id="'+e(l.id)+'">'+ic('send')+'<span class="t">Открыть чат в Telegram</span></button><button class="opt" data-act="copyTg">'+ic('copy')+'<span class="t">Скопировать @имя</span></button>':'')+(l.phone?'<button class="opt" data-act="copyPh">'+ic('phone')+'<span class="t">Скопировать '+e(l.phone)+'</span></button>':canAskPh(l)?'<button class="opt" data-act="askPh">'+ic('phone')+'<span class="t">Запросить номер</span></button>':'')+'<button class="opt" data-act="toTasks">'+ic('check')+'<span class="t">Поставить задачу</span></button><div class="sep"></div>'+(lost&&l.stage!=lost.id?'<button class="opt bad" data-act="sheetMove" data-id="'+e(lost.id)+'">'+ic('x')+'<span class="t">Отказ</span></button>':'')+'<button class="opt bad" data-act="delLead">'+ic('trash')+'<span class="t">Удалить лида</span></button>'}
  return '<div class="scrim" data-act="closeSheet"></div><div class="sheet'+(S.sheetNew?' sin':'')+'" role="dialog" aria-modal="true" aria-label="'+e(t)+'" data-scroll="sheet"><header><h2 class="cut">'+e(t)+'</h2><button class="btn g ic" data-act="closeSheet" aria-label="Закрыть">'+ic('x')+'</button></header>'+b+'</div>'}
 function loc(t){var d=new Date(t);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
-function addCard(){var f=F();return '<aside class="lc"><div class="hd"><div class="row"><h2 class="grow">Новый лид</h2><button class="btn g ic" data-act="close" aria-label="Закрыть">'+ic('x')+'</button></div></div><form class="bd" data-sub="add"><div class="fgrid"><label class="lab full">Имя<input class="in" id="anm" required></label><label class="lab full">Имя в Telegram<input class="in" id="atg" placeholder="@имя или ссылка t.me" required autocapitalize="off"></label><label class="lab full">Телефон, если есть<input class="in" id="aph" type="tel"></label><label class="lab">Источник<select class="in" id="asr">'+opts(D.sources.filter(function(q){return (q.type||'bot')=='bot'}),'s1')+'</select></label><label class="lab">Этап<select class="in" id="ast">'+opts(f.stages.filter(function(s){return s.kind=='work'}),f.stages[0].id)+'</select></label><label class="lab full">Ответственный<select class="in" id="awh">'+opts(D.team,'m2')+'</select></label><label class="lab full">Что нужно<input class="in" id="and"></label></div><button class="btn p">Добавить лида</button></form></aside>'}
+function addCard(){var f=F();return '<aside class="lc"><div class="hd"><div class="row"><h2 class="grow">Новый лид</h2><button class="btn g ic" data-act="close" aria-label="Закрыть">'+ic('x')+'</button></div></div><form class="bd" data-sub="add"><div class="fgrid"><label class="lab full">Имя<input class="in" id="anm" required></label><label class="lab full">Имя в Telegram<input class="in" id="atg" placeholder="@имя или ссылка t.me" required autocapitalize="off"></label><label class="lab full">Телефон, если есть<input class="in" id="aph" type="tel"></label><label class="lab">Источник<select class="in" id="asr">'+opts(D.sources.filter(function(q){return (q.type||'bot')=='bot'}),'s1')+'</select></label><label class="lab">Этап<select class="in" id="ast">'+opts(f.stages.filter(function(s){return s.kind=='work'}),f.stages[0].id)+'</select></label><label class="lab full">Ответственный<select class="in" id="awh">'+opts(D.team,'m1')+'</select></label><label class="lab full">Что нужно<input class="in" id="and"></label></div><button class="btn p">Добавить лида</button></form></aside>'}
 function leadsView(){var c=S.add?addCard():S.lead?card():'';return '<div class="leads'+(c?' card':'')+'">'+stagesCol()+mid()+c+'</div>'}
 
 /* настройка */
@@ -359,7 +314,7 @@ function move(id,sid){var l=L(id);if(!l||l.stage==sid)return;var f=D.funnels.fin
  var u=snap();put(l,s);S.gate=null;S.sheet=null;haptic(s.kind=='won'?'ok':'');render();toast(l.name+': '+s.name,u)}
 function turn(){var a=D.team.filter(function(m){return m.on&&m.role=='Менеджер'});if(!a.length)a=D.team;if(!a.length)return '';D.turn=(D.turn||0)+1;return a[D.turn%a.length].id}
 function newLead(o){o.bot=!!o.bot;var f=F(),s=sg(o.stage)||f.stages[0];var l={id:uid('l'),name:o.name,phone:o.phone||'',tg:o.tg||{id:'',user:'',blocked:false,started:false},funnel:f.id,stage:s.id,max:s.id,src:o.src,who:o.who,bot:o.bot,vals:{sum:'',need:o.need||'',addr:''},created:now(),since:now(),reason:'',resp:null,msgs:[],tasks:[]};log(l,'Пришёл лид: '+by(D.sources,o.src).name);if(o.msg)l.msgs.push({f:'c',t:o.msg,at:now()});runRules(l,s,'enter');D.leads.push(l);S.newId=l.id;return l}
-var SIM=[['Вера Лосева','Добрый день! Нужен ремонт студии 28 м², когда сможете посмотреть?'],['Noah Berg','Hello, can you repaint a 3 bedroom villa?'],['Степан Круглов','Протекает крыша террасы, нужен мастер'],['Камила Усманова','Сколько будет стоить плитка в двух санузлах?']],simN=0;
+var SIM=[['Тестовый клиент','Здравствуйте, хочу узнать подробнее']],simN=0;
 function setPath(p,v){var k=p.split('.'),o=D;while(k.length>1)o=o[k.shift()];o[k[0]]=v}
 function getPath(p){return p.split('.').reduce(function(o,k){return o[k]},D)}
 function copy(t,el){function ok(){toast('Скопировано')}function no(){if(el){var r=document.createRange();r.selectNodeContents(el);var s=getSelection();s.removeAllRanges();s.addRange(r);toast('Текст выделен, скопируй его')}else{var ta=document.createElement('textarea');ta.value=t;box0.appendChild(ta);ta.select();try{document.execCommand('copy')?ok():0}catch(x){}ta.remove()}}try{navigator.clipboard.writeText(t).then(ok,no)}catch(x){no()}}
